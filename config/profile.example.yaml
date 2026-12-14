@@ -1,0 +1,60 @@
+# Copy to config/profile.yaml and edit. profile.yaml is git-ignored: keep it out of the repo.
+# Every value below is an example.
+
+sheet:
+  spreadsheet_id: "YOUR_GOOGLE_SHEET_ID"
+  results_tab: "10_Job_Scan"
+  telemetry_tab: "99_Job_Scan_Runs"
+
+candidate:
+  base_city: "Montpellier, France"
+  work_authorisation: ["FR"]          # countries where you can legally be employed
+  languages:
+    native: ["en", "es"]              # your edge languages: these drive the 25-point language score
+    working: { fr: "B2" }             # below C1 switches on the weak-language gate
+  max_degree_level: "Bac+3"           # postings that *require* more are rejected
+
+tracks:                               # roles to look for, and their fit points
+  - { name: "SDR",         priority: high,   fit_points: 20 }
+  - { name: "Hospitality", priority: high,   fit_points: 20 }
+  - { name: "PM",          priority: medium, fit_points: 12 }
+
+salary:
+  currency: "EUR"
+  floor: 30000                        # reject only if a lower figure is explicitly stated
+  bands:                              # annual gross → points
+    - { min: 70000, points: 20 }
+    - { min: 55000, points: 17 }
+    - { min: 45000, points: 14 }
+    - { min: 35000, points: 10 }
+    - { min: 30000, points: 7 }
+  not_stated_points: 7                # must equal the lowest band: opacity never beats disclosure
+  buyback_tier1: 45000
+  buyback_tier2: 65000
+
+commute:
+  # Places within real commute reach of base_city (≤30 min by frequent train, ≤45 min by car where there's no rail).
+  # Use the 8am / 7pm timetable, not the fastest train of the day.
+  reach:
+    - { place: "Castelnau-le-Lez", minutes: 10 }
+    - { place: "Lattes", minutes: 12 }
+    - { place: "Lunel", minutes: 15, mode: train }
+    - { place: "Sète", minutes: 18, mode: train }
+    - { place: "Nîmes", minutes: 25, mode: train }
+  borderline:
+    - { place: "Agde", minutes: 33, mode: train }   # scores −3
+  out_of_reach_examples: ["Béziers", "Avignon", "Marseille", "Toulouse"]   # blocked-cadence roles there still score 18
+
+bonus_networks:
+  # Local incubators or communities you can walk into. A company in one earns +3.
+  - "Your local business incubator"
+
+search:
+  date_posted: "past_month"
+  staleness_days: 60
+  budgets:
+    web_queries: 12                   # never cut
+    linkedin_discovery: 14
+    linkedin_resolution: 24
+    job_details: 24
+    web_fetches: 12
